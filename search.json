@@ -52,14 +52,119 @@
     "href": "slides/18-multilayer-cnn.html#multilayer-network",
     "title": "Multilayer and convolutional networks",
     "section": "Multilayer network",
-    "text": "Multilayer network\n\n\n\n\n\n\n\n\nISLP Figure 10.4. Two hidden layers with \\(K_1\\) and \\(K_2\\) units, and 10 outputs, one per digit.\n\n\n\nLayer 2 takes the activations of layer 1 as its inputs\n\nThe output layer computes \\(Z_0, \\dots, Z_9\\) from the layer 2 activations\n\nSoftmax turns these into class probabilities\n\n\n\\[f_m(X) = \\frac{e^{Z_m}}{\\sum_{\\ell=0}^{9}e^{Z_\\ell}}\\]\n\nFit by minimizing the cross-entropy, \\(-\\sum_i\\sum_m y_{im}\\log f_m(x_i)\\), the multinomial negative log-likelihood."
+    "text": "Multilayer network\n\n\n\n\n\n\n\n\nISLP Figure 10.4. Two hidden layers with \\(K_1\\) and \\(K_2\\) units, and 10 outputs, one per digit.\n\n\n\nLayer 2 takes the activations of layer 1 as its inputs\n\nThe output layer computes \\(Z_0, \\dots, Z_9\\) from the layer 2 activations"
   },
   {
-    "objectID": "slides/18-multilayer-cnn.html#convolution",
-    "href": "slides/18-multilayer-cnn.html#convolution",
+    "objectID": "slides/18-multilayer-cnn.html#why-more-layers",
+    "href": "slides/18-multilayer-cnn.html#why-more-layers",
     "title": "Multilayer and convolutional networks",
-    "section": "Convolution",
-    "text": "Convolution\n\n\nAn \\(8 \\times 8\\) handwritten 4 from load_digits, convolved with two \\(3 \\times 3\\) filters, shown as absolute values. Dark pixels are where a patch of the image matches the filter.\n\n\nA convolution filter slides over every small patch of the image and takes the sum of the elementwise products. A CNN estimates the filter weights, and the same 9 weights are used at every location."
+    "section": "Why more layers",
+    "text": "Why more layers\n\nOne hidden layer with enough units can approximate most functions\n\nSeveral layers of modest size are often easier to fit\n\nEach layer builds new features out of the features of the layer before"
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#counting-parameters",
+    "href": "slides/18-multilayer-cnn.html#counting-parameters",
+    "title": "Multilayer and convolutional networks",
+    "section": "Counting parameters",
+    "text": "Counting parameters\n\nHow many parameters does a network with \\(p = 64\\) inputs, \\(K_1 = 64\\), \\(K_2 = 32\\) and 10 outputs have?\n\n\n\\[\\underbrace{(64 + 1) \\times 64}_{\\text{layer 1}} + \\underbrace{(64 + 1) \\times 32}_{\\text{layer 2}} + \\underbrace{(32 + 1) \\times 10}_{\\text{output}} = 4160 + 2080 + 330 = 6570\\]\n\n\n\nEach layer adds (units in the layer before \\(+ 1\\)) \\(\\times\\) (units in this layer). The MNIST network in ISLP Section 10.2, with \\(p = 784\\), \\(K_1 = 256\\) and \\(K_2 = 128\\), has 235,146."
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#number-of-layers",
+    "href": "slides/18-multilayer-cnn.html#number-of-layers",
+    "title": "Multilayer and convolutional networks",
+    "section": "Number of layers",
+    "text": "Number of layers\n\n\nNetworks with 1 to 6 hidden layers of 32 ReLU units, fit to the 1198 training digits with 50 epochs of minibatch gradient descent. Each point averages three starting seeds.\n\n\n\nWhy does test accuracy drift down from 1 to 4 layers? Why does even the training accuracy fall after that?"
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#choosing-the-number-of-layers",
+    "href": "slides/18-multilayer-cnn.html#choosing-the-number-of-layers",
+    "title": "Multilayer and convolutional networks",
+    "section": "Choosing the number of layers",
+    "text": "Choosing the number of layers\n\nThe number of layers and the units per layer are tuning parameters\n\nChoose them with a validation set, like \\(\\lambda\\) for the lasso\n\nMore layers add flexibility, and more parameters to overfit with\n\nVery deep networks are harder to fit by gradient descent\n\n\n\nWith 1198 small images, one hidden layer is likely enough. A deeper network may be better if you have large \\(n\\) and structure in the inputs (like images)."
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#pixels-as-features",
+    "href": "slides/18-multilayer-cnn.html#pixels-as-features",
+    "title": "Multilayer and convolutional networks",
+    "section": "Pixels as features",
+    "text": "Pixels as features\n\n\n\nEvery unit in layer 1 has its own weight for each of the 64 pixels\n\nNearby pixels are related: strokes, edges, corners\n\nThe same stroke can appear anywhere in the image\n\n\n\n\nWhat does a dense layer, \\(\\sum_j w_{kj}X_j\\), know about which pixels are next to each other?\n\n\n\n\n\n\n\n\n\nISLP Figure 10.6. A convolutional neural network (CNN) finds small local features first, then combines them into larger shapes, and those into a class."
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#convolution-filter",
+    "href": "slides/18-multilayer-cnn.html#convolution-filter",
+    "title": "Multilayer and convolutional networks",
+    "section": "Convolution filter",
+    "text": "Convolution filter\n\n\n\\[\\text{image} = \\begin{bmatrix} 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0 \\end{bmatrix}\\]\n\n\\[\\text{filter} = \\begin{bmatrix} 1 & 0 & -1\\\\ 1 & 0 & -1\\\\ 1 & 0 & -1 \\end{bmatrix}\\]\n\nA \\(5 \\times 5\\) image of a vertical stroke, with 1 for ink and 0 for background, and a \\(3 \\times 3\\) convolution filter, a small grid of weights.\n\n\nThis filter adds up the left column of a patch and subtracts the right column, so it measures how different the two sides are: a vertical edge."
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#filter-at-one-position",
+    "href": "slides/18-multilayer-cnn.html#filter-at-one-position",
+    "title": "Multilayer and convolutional networks",
+    "section": "Filter at one position",
+    "text": "Filter at one position\n\n\n\\[\\begin{bmatrix} \\color{#007c86}{0} & \\color{#007c86}{0} & \\color{#007c86}{1} & 0 & 0\\\\ \\color{#007c86}{0} & \\color{#007c86}{0} & \\color{#007c86}{1} & 0 & 0\\\\ \\color{#007c86}{0} & \\color{#007c86}{0} & \\color{#007c86}{1} & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0 \\end{bmatrix}\\]\n\n\\[\\begin{bmatrix} 1 & 0 & -1\\\\ 1 & 0 & -1\\\\ 1 & 0 & -1 \\end{bmatrix}\\]\n\nLay the filter over the top left \\(3 \\times 3\\) patch, in teal. Multiply each filter weight by the pixel under it, and add up the 9 products."
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#one-output-value",
+    "href": "slides/18-multilayer-cnn.html#one-output-value",
+    "title": "Multilayer and convolutional networks",
+    "section": "One output value",
+    "text": "One output value\nEach row of the patch is \\((0, 0, 1)\\) and each row of the filter is \\((1, 0, -1)\\):\n\n\\[\\underbrace{1(0) + 0(0) - 1(1)}_{\\text{row 1}} + \\underbrace{1(0) + 0(0) - 1(1)}_{\\text{row 2}} + \\underbrace{1(0) + 0(0) - 1(1)}_{\\text{row 3}} = -3\\]\n\n\n\nOne position gives one number. Here \\(-3\\): the right side of the patch has ink and the left side does not."
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#sliding-the-filter",
+    "href": "slides/18-multilayer-cnn.html#sliding-the-filter",
+    "title": "Multilayer and convolutional networks",
+    "section": "Sliding the filter",
+    "text": "Sliding the filter\n\n\n\\[\\begin{bmatrix} 0 & \\color{#007c86}{0} & \\color{#007c86}{1} & \\color{#007c86}{0} & 0\\\\ 0 & \\color{#007c86}{0} & \\color{#007c86}{1} & \\color{#007c86}{0} & 0\\\\ 0 & \\color{#007c86}{0} & \\color{#007c86}{1} & \\color{#007c86}{0} & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0 \\end{bmatrix}\\]\n\n\nSlide the filter one column to the right, as shown in teal. What number do you get? What about one more column to the right?\n\n\n\n\nColumns 1 to 3: left column \\(0\\), right column \\(1\\), so \\(3(0) - 3(1) = -3\\)\n\nColumns 2 to 4: left column \\(0\\), right column \\(0\\), so \\(3(0) - 3(0) = 0\\)\n\nColumns 3 to 5: left column \\(1\\), right column \\(0\\), so \\(3(1) - 3(0) = 3\\)"
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#convolved-image",
+    "href": "slides/18-multilayer-cnn.html#convolved-image",
+    "title": "Multilayer and convolutional networks",
+    "section": "Convolved image",
+    "text": "Convolved image\nThe convolved image. Moving down a row repeats the same three numbers, since the stroke runs the full height of the image.\n\n\n\\[\\begin{bmatrix} -3 & 0 & 3\\\\ -3 & 0 & 3\\\\ -3 & 0 & 3 \\end{bmatrix}\\]\n\n\nFilter left of the stroke: \\(-3\\), ink under its right column\n\nFilter centred on the stroke: \\(0\\), the two sides cancel\n\nFilter right of the stroke: \\(3\\), ink under its left column\n\n\n\n\nA large value, positive or negative, marks a patch that looks like the filter: the two edges of the stroke."
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#horizontal-edge-filter",
+    "href": "slides/18-multilayer-cnn.html#horizontal-edge-filter",
+    "title": "Multilayer and convolutional networks",
+    "section": "Horizontal edge filter",
+    "text": "Horizontal edge filter\n\\[\\begin{bmatrix} 1 & 1 & 1\\\\ 0 & 0 & 0\\\\ -1 & -1 & -1 \\end{bmatrix}\\]\n\nThis filter adds up the top row of a patch and subtracts the bottom row. What convolved image does it give for the vertical stroke?\n\n\n\nAll zeros. Every column of the image is constant, so the top and bottom rows of each patch are the same and cancel. A filter responds only to the pattern it is built to match."
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#padding",
+    "href": "slides/18-multilayer-cnn.html#padding",
+    "title": "Multilayer and convolutional networks",
+    "section": "Padding",
+    "text": "Padding\n\n\n\\[\\begin{bmatrix} 0 & 0 & 0 & 0 & 0 & 0 & 0\\\\ 0 & 0 & 0 & 1 & 0 & 0 & 0\\\\ 0 & 0 & 0 & 1 & 0 & 0 & 0\\\\ 0 & 0 & 0 & 1 & 0 & 0 & 0\\\\ 0 & 0 & 0 & 1 & 0 & 0 & 0\\\\ 0 & 0 & 0 & 1 & 0 & 0 & 0\\\\ 0 & 0 & 0 & 0 & 0 & 0 & 0 \\end{bmatrix}\\]\n\n\nA \\(3 \\times 3\\) filter fits in only \\(3 \\times 3\\) positions of a \\(5 \\times 5\\) image\n\nPadding adds a border of zeros so the filter can be centred on every pixel\n\nWith padding, the convolved image is the same size as the image"
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#nn.conv2d",
+    "href": "slides/18-multilayer-cnn.html#nn.conv2d",
+    "title": "Multilayer and convolutional networks",
+    "section": "nn.Conv2d",
+    "text": "nn.Conv2d\nnn.Conv2d(1, 8, kernel_size=3, padding=1) is a convolution layer.\n\n1: the image has one channel, grayscale (a color image has 3, red, green, blue)\n\n8: the layer has 8 filters, each giving its own convolved image, called a channel\n\nkernel_size=3: each filter is \\(3 \\times 3\\)\n\npadding=1: a one pixel border of zeros, so an \\(8 \\times 8\\) digit gives \\(8 \\times 8\\) channels"
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#weight-sharing",
+    "href": "slides/18-multilayer-cnn.html#weight-sharing",
+    "title": "Multilayer and convolutional networks",
+    "section": "Weight sharing",
+    "text": "Weight sharing\n\nHow many parameters does nn.Conv2d(1, 8, kernel_size=3, padding=1) have, counting one bias per filter? How many does nn.Linear(64, 64) have?\n\n\n\n\\(8 \\times (9 + 1) = 80\\) against \\(64 \\times (64 + 1) = 4160\\). Each filter has 9 weights, and the same 9 are used at every position of the image.\n\n\n\n\nA dense unit learns a separate weight for every pixel\n\nA filter learns one small pattern and looks for it everywhere\n\nAn edge in the top left and an edge in the bottom right use the same weights"
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#convolution-on-a-digit",
+    "href": "slides/18-multilayer-cnn.html#convolution-on-a-digit",
+    "title": "Multilayer and convolutional networks",
+    "section": "Convolution on a digit",
+    "text": "Convolution on a digit\n\n\nAn \\(8 \\times 8\\) handwritten 4 from load_digits and its two convolved images, each \\(8 \\times 8\\) because of padding. The vertical edge filter is the one from the example, and the horizontal edge filter is the same filter turned on its side. Shown as absolute values, so a dark pixel is a patch that matches the filter in either direction.\n\n\nEach output pixel summarizes one \\(3 \\times 3\\) neighbourhood of the image, and the same 9 weights are used at every position, so an edge is detected wherever it appears."
+  },
+  {
+    "objectID": "slides/18-multilayer-cnn.html#learned-filters",
+    "href": "slides/18-multilayer-cnn.html#learned-filters",
+    "title": "Multilayer and convolutional networks",
+    "section": "Learned filters",
+    "text": "Learned filters\n\n\nTop: the 8 filters in the first layer of the CNN fit to the training digits, with positive weights in green and negative weights in pink. Bottom: each filter’s convolved image of the 4, after the ReLU.\n\n\nWe choose the number and size of the filters. Their weights are estimated by gradient descent along with every other weight, so the CNN decides which patterns are worth detecting."
   },
   {
     "objectID": "slides/18-multilayer-cnn.html#pooling",
@@ -74,20 +179,6 @@
     "title": "Multilayer and convolutional networks",
     "section": "Digits",
     "text": "Digits\n\n\n\n\n\n\n\n\n\nparameters\ntest accuracy\n\n\n\n\nmultinomial logistic\n650\n0.965\n\n\ntwo hidden layers (64, 32)\n6570\n0.963\n\n\nCNN (8 and 16 filters)\n1898\n0.973\n\n\n\n\n\n\n\n\n1797 images from load_digits, \\(8 \\times 8\\) pixels each, with a third held out as a test set. Both networks are fit with 50 epochs of minibatch gradient descent on the cross-entropy.\n\n\nThe CNN has fewer parameters than the network with two hidden layers. Where did the savings come from?"
-  },
-  {
-    "objectID": "slides/18-multilayer-cnn.html#application-exercise-18",
-    "href": "slides/18-multilayer-cnn.html#application-exercise-18",
-    "title": "Multilayer and convolutional networks",
-    "section": "Application exercise 18",
-    "text": "Application exercise 18\n\nComplete Parts 1 and 2. ex/18-ex"
-  },
-  {
-    "objectID": "slides/18-multilayer-cnn.html#before-friday",
-    "href": "slides/18-multilayer-cnn.html#before-friday",
-    "title": "Multilayer and convolutional networks",
-    "section": "Before Friday",
-    "text": "Before Friday\n\nReview ISLP Sections 10.1 to 10.3 and 10.7"
   },
   {
     "objectID": "slides/16-boosting.html#ensemble-methods",
@@ -2733,7 +2824,7 @@
     "href": "schedule.html",
     "title": " Schedule",
     "section": "",
-    "text": "The timeline of topics and assignments may be updated during the semester.\n\n\n\n\n\nWeek\n\n\nDate\n\n\nTopic\n\n\nSlides\n\n\nAE\n\n\nPS\n\n\nAssessment\n\n\nPrepare\n\n\n\n\n\n\n1\n\n\n26-Aug\n\n\nStatistical learning\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 2.1\n\n\n\n\n\n\n28-Aug\n\n\nPrediction error\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 2.2.1\n\n\n\n\n2\n\n\n2-Sep\n\n\nBias-variance trade-off\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 2.2.2\n\n\n\n\n\n\n4-Sep\n\n\nK-nearest neighbors\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 2.2.3\n\n\n\n\n3\n\n\n9-Sep\n\n\nCross-validation\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 1\n\n\nISLP Sections 5.1.1-5.1.3\n\n\n\n\n\n\n11-Sep\n\n\nPipelines and data leakage\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 5.1.4\n\n\n\n\n4\n\n\n16-Sep\n\n\nLinear regression as a prediction model\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 2\n\n\nISLP Sections 3.1, 3.2, 3.3\n\n\n\n\n\n\n18-Sep\n\n\nLinear regression (continued)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n5\n\n\n23-Sep\n\n\nWhy regularize? Subset selection and model complexity\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 3\n\n\nISLP Section 6.1\n\n\n\n\n\n\n25-Sep\n\n\nRidge regression\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 6.2.1\n\n\n\n\n6\n\n\n30-Sep\n\n\nLasso and elastic net\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 4\n\n\nISLP Sections 6.2.2-6.2.3\n\n\n\n\n\n\n2-Oct\n\n\nExam Review\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n7\n\n\n7-Oct\n\n\nExam 1\n\n\n\n\n\n\n\n\n\n\n\nExam 1\n\n\n\n\n\n\n\n\n9-Oct\n\n\nNo Class\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n8\n\n\n14-Oct\n\n\nLogistic regression for prediction\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 4.3\n\n\n\n\n\n\n16-Oct\n\n\nEvaluating classifiers: thresholds, ROC, and imbalance\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 4.4.2\n\n\n\n\n9\n\n\n21-Oct\n\n\nBeyond linearity: polynomials, splines, and GAMs (Part 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Sections 7.1, 7.2, 7.3, 7.4, 7.7\n\n\n\n\n\n\n23-Oct\n\n\nBeyond linearity: polynomials, splines, and GAMs (Part 2)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n10\n\n\n28-Oct\n\n\nRegression trees\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 5\n\n\nISLP Sections 8.1.1-8.1.2\n\n\n\n\n\n\n30-Oct\n\n\nNo Class\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Sections 8.1.3-8.1.4\n\n\n\n\n11\n\n\n4-Nov\n\n\nClassification trees; trees vs. linear models\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 6\n\n\nISLP Sections 8.1.3-8.1.4\n\n\n\n\n\n\n6-Nov\n\n\nReview / Catch up\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n12\n\n\n11-Nov\n\n\nExam 2\n\n\n\n\n\n\n\n\n\n\n\nExam 2\n\n\n\n\n\n\n\n\n13-Nov\n\n\nBagging and Random Forest\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Sections 8.2.1-8.2.4\n\n\n\n\n13\n\n\n18-Nov\n\n\nBoosting\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n20-Nov\n\n\nSingle-layer neural networks\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 10.1\n\n\n\n\n14\n\n\n25-Nov\n\n\nThanksgiving [No Class]\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n27-Nov\n\n\nThanksgiving [No Class]\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n15\n\n\n2-Dec\n\n\nMultilayer and Convolutional networks\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 7\n\n\nISLP Section 10.2, 10.3, and 10.7\n\n\n\n\n\n\n4-Dec\n\n\nChoosing a model: wrap-up and Exam 3 review\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n16\n\n\nDec 9-15\n\n\nExam 3 (final exam period)\n\n\n\n\n\n\n\n\n\n\n\nExam 3\n\n\n\n\n\n\n\n\n slides |  application exercise |  problem set",
+    "text": "The timeline of topics and assignments may be updated during the semester.\n\n\n\n\n\nWeek\n\n\nDate\n\n\nTopic\n\n\nSlides\n\n\nAE\n\n\nPS\n\n\nAssessment\n\n\nPrepare\n\n\n\n\n\n\n1\n\n\n26-Aug\n\n\nStatistical learning\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 2.1\n\n\n\n\n\n\n28-Aug\n\n\nPrediction error\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 2.2.1\n\n\n\n\n2\n\n\n2-Sep\n\n\nBias-variance trade-off\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 2.2.2\n\n\n\n\n\n\n4-Sep\n\n\nK-nearest neighbors\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 2.2.3\n\n\n\n\n3\n\n\n9-Sep\n\n\nCross-validation\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 1\n\n\nISLP Sections 5.1.1-5.1.3\n\n\n\n\n\n\n11-Sep\n\n\nPipelines and data leakage\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 5.1.4\n\n\n\n\n4\n\n\n16-Sep\n\n\nLinear regression as a prediction model\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 2\n\n\nISLP Sections 3.1, 3.2, 3.3\n\n\n\n\n\n\n18-Sep\n\n\nLinear regression (continued)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n5\n\n\n23-Sep\n\n\nWhy regularize? Subset selection and model complexity\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 3\n\n\nISLP Section 6.1\n\n\n\n\n\n\n25-Sep\n\n\nRidge regression\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 6.2.1\n\n\n\n\n6\n\n\n30-Sep\n\n\nLasso and elastic net\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 4\n\n\nISLP Sections 6.2.2-6.2.3\n\n\n\n\n\n\n2-Oct\n\n\nExam Review\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n7\n\n\n7-Oct\n\n\nExam 1\n\n\n\n\n\n\n\n\n\n\n\nExam 1\n\n\n\n\n\n\n\n\n9-Oct\n\n\nNo Class\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n8\n\n\n14-Oct\n\n\nLogistic regression for prediction\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 4.3\n\n\n\n\n\n\n16-Oct\n\n\nEvaluating classifiers: thresholds, ROC, and imbalance\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 4.4.2\n\n\n\n\n9\n\n\n21-Oct\n\n\nBeyond linearity: polynomials, splines, and GAMs (Part 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Sections 7.1, 7.2, 7.3, 7.4, 7.7\n\n\n\n\n\n\n23-Oct\n\n\nBeyond linearity: polynomials, splines, and GAMs (Part 2)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n10\n\n\n28-Oct\n\n\nRegression trees\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 5\n\n\nISLP Sections 8.1.1-8.1.2\n\n\n\n\n\n\n30-Oct\n\n\nNo Class\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Sections 8.1.3-8.1.4\n\n\n\n\n11\n\n\n4-Nov\n\n\nClassification trees; trees vs. linear models\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 6\n\n\nISLP Sections 8.1.3-8.1.4\n\n\n\n\n\n\n6-Nov\n\n\nReview / Catch up\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n12\n\n\n11-Nov\n\n\nExam 2\n\n\n\n\n\n\n\n\n\n\n\nExam 2\n\n\n\n\n\n\n\n\n13-Nov\n\n\nBagging and Random Forest\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Sections 8.2.1-8.2.4\n\n\n\n\n13\n\n\n18-Nov\n\n\nBoosting\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n20-Nov\n\n\nSingle-layer neural networks\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 10.1\n\n\n\n\n14\n\n\n25-Nov\n\n\nThanksgiving [No Class]\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n27-Nov\n\n\nThanksgiving [No Class]\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n15\n\n\n2-Dec\n\n\nSingle-layer neural networks\n\n\n\n\n\n\n\n\n\n\n\nCheck-in 7\n\n\n\n\n\n\n\n\n4-Dec\n\n\nMultilayer and Convolutional networks\n\n\n\n\n\n\n\n\n\n\n\n\n\nISLP Section 10.2, 10.3, and 10.7\n\n\n\n\n16\n\n\nDec 9-15\n\n\nExam 3 (final exam period)\n\n\n\n\n\n\n\n\n\n\n\nExam 3\n\n\n\n\n\n\n\n\n slides |  application exercise |  problem set",
     "crumbs": [
       "{{< fa calendar >}} Schedule",
       "Course Details",
@@ -4460,7 +4551,7 @@
     "href": "ex/18-ex.html",
     "title": "Application exercise 18: Multilayer and convolutional networks",
     "section": "",
-    "text": "Both parts use the digits data from scikit-learn: 1797 handwritten digits, each an \\(8 \\times 8\\) grayscale image, with a third held out as a test set."
+    "text": "The data are the digits images from scikit-learn: 1797 handwritten digits, each an \\(8 \\times 8\\) grayscale image, with a third held out as a test set."
   },
   {
     "objectID": "ex/18-ex.html#setup",
@@ -4470,18 +4561,11 @@
     "text": "Setup\nfit runs 50 epochs of minibatch gradient descent with cross-entropy loss, and accuracy is the proportion of test images classified correctly.\n\nimport numpy as np\nimport pandas as pd\nimport torch\nfrom torch import nn\nfrom sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split\n\ndigits = load_digits()\nX, y = digits.data / 16, digits.target\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=1/3, random_state=363, stratify=y)\nXtr = torch.tensor(X_train, dtype=torch.float32)\nXte = torch.tensor(X_test, dtype=torch.float32)\nytr, yte = torch.tensor(y_train), torch.tensor(y_test)\n\n\ndef fit(net, X_t, y_t, epochs=50, rho=0.1, batch_size=32):\n    torch.manual_seed(363)\n    optimizer = torch.optim.SGD(net.parameters(), lr=rho)\n    loss_fn = nn.CrossEntropyLoss()\n    for epoch in range(epochs):\n        order = torch.randperm(len(y_t))\n        for start in range(0, len(y_t), batch_size):\n            batch = order[start:start + batch_size]\n            optimizer.zero_grad()\n            loss_fn(net(X_t[batch]), y_t[batch]).backward()\n            optimizer.step()\n    return net\n\n\ndef accuracy(net, X_t):\n    with torch.no_grad():\n        return round((net(X_t).argmax(1) == yte).float().mean().item(), 3)\n\n\ndef n_params(net):\n    return sum(p.numel() for p in net.parameters())\n\n\ndef make_mlp(K1, K2, seed=363):\n    torch.manual_seed(seed)\n    return nn.Sequential(nn.Linear(64, K1), nn.ReLU(),\n                         nn.Linear(K1, K2), nn.ReLU(),\n                         nn.Linear(K2, 10))\n\n\ndef make_cnn(seed=363):\n    torch.manual_seed(seed)\n    return nn.Sequential(\n        nn.Conv2d(1, 8, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),\n        nn.Conv2d(8, 16, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),\n        nn.Flatten(), nn.Linear(16 * 2 * 2, 10))"
   },
   {
-    "objectID": "ex/18-ex.html#part-1-counting-parameters",
-    "href": "ex/18-ex.html#part-1-counting-parameters",
+    "objectID": "ex/18-ex.html#shuffled-pixels",
+    "href": "ex/18-ex.html#shuffled-pixels",
     "title": "Application exercise 18: Multilayer and convolutional networks",
-    "section": "Part 1: Counting parameters",
-    "text": "Part 1: Counting parameters\nmake_mlp(K1, K2) builds a network with 64 inputs, two hidden layers of \\(K_1\\) and \\(K_2\\) ReLU units, and 10 outputs.\n\nrows = []\nfor K1, K2 in [(16, 8), (64, 32), (128, 16)]:\n    net = fit(make_mlp(K1, K2), Xtr, ytr)\n    rows.append({\"K1\": K1, \"K2\": K2, \"parameters\": n_params(net),\n                 \"test accuracy\": accuracy(net, Xte)})\npd.DataFrame(rows)\n\n\n\n\n\n\n\n\nK1\nK2\nparameters\ntest accuracy\n\n\n\n\n0\n16\n8\n1266\n0.930\n\n\n1\n64\n32\n6570\n0.963\n\n\n2\n128\n16\n10554\n0.948\n\n\n\n\n\n\n\n\n\nBy hand, compute the number of parameters for \\(K_1 = 64\\) and \\(K_2 = 32\\), split into the first hidden layer, the second hidden layer, and the output layer. Check your total against the table.\n\nn_params(make_cnn()) is 1898. Its first layer, nn.Conv2d(1, 8, kernel_size=3), has \\(8 \\times (9 + 1) = 80\\) parameters, compared with \\(64 \\times 65 = 4160\\) for nn.Linear(64, 64). Explain where the difference comes from."
-  },
-  {
-    "objectID": "ex/18-ex.html#part-2-shuffled-pixels",
-    "href": "ex/18-ex.html#part-2-shuffled-pixels",
-    "title": "Application exercise 18: Multilayer and convolutional networks",
-    "section": "Part 2: Shuffled pixels",
-    "text": "Part 2: Shuffled pixels\nshuffle moves every image’s 64 pixels to new positions, using the same rearrangement for every image. The code fits both networks to the original and the shuffled pixels, with three different starting seeds.\n\nshuffle = np.random.default_rng(363).permutation(64)\ndata = {\"original\": (Xtr, Xte), \"shuffled\": (Xtr[:, shuffle], Xte[:, shuffle])}\nrows = []\nfor seed in [1, 2, 3]:\n    for pixels, (train_t, test_t) in data.items():\n        mlp = fit(make_mlp(64, 32, seed), train_t, ytr)\n        cnn = fit(make_cnn(seed), train_t.reshape(-1, 1, 8, 8), ytr)\n        rows.append({\"seed\": seed, \"pixels\": pixels,\n                     \"two hidden layers\": accuracy(mlp, test_t),\n                     \"CNN\": accuracy(cnn, test_t.reshape(-1, 1, 8, 8))})\nresults = pd.DataFrame(rows)\nresults.groupby(\"pixels\")[[\"two hidden layers\", \"CNN\"]].mean().round(3)\n\n\n\n\n\n\n\n\ntwo hidden layers\nCNN\n\n\npixels\n\n\n\n\n\n\noriginal\n0.956\n0.975\n\n\nshuffled\n0.951\n0.954\n\n\n\n\n\n\n\n\n\nShuffling the pixels barely changes the accuracy of the network with two hidden layers. Explain why its first layer, \\(\\sum_j w_{kj}X_j\\), cannot tell the difference between the original and the shuffled pixels.\n\nWhy does the CNN lose accuracy when the pixels are shuffled? What does this tell you about the kind of data for which a CNN is a good choice?\n\n\n\n\n\n\n\nA convolutional network replaces the first dense layers with small filters that are shared across the image, followed by pooling. It uses many fewer parameters and depends on nearby pixels being related, which is why rearranging the pixels hurts it.\n\nData from Alpaydin, E. and Kaynak, C. (1998). Optical Recognition of Handwritten Digits. UCI Machine Learning Repository."
+    "section": "Shuffled pixels",
+    "text": "Shuffled pixels\nshuffle moves every image’s 64 pixels to new positions, using the same rearrangement for every image. The code fits the network with two hidden layers and the CNN from class to the original and the shuffled pixels, with three different starting seeds, and averages the test accuracy over the seeds.\n\nshuffle = np.random.default_rng(363).permutation(64)\ndata = {\"original\": (Xtr, Xte), \"shuffled\": (Xtr[:, shuffle], Xte[:, shuffle])}\nrows = []\nfor seed in [1, 2, 3]:\n    for pixels, (train_t, test_t) in data.items():\n        mlp = fit(make_mlp(64, 32, seed), train_t, ytr)\n        cnn = fit(make_cnn(seed), train_t.reshape(-1, 1, 8, 8), ytr)\n        rows.append({\"seed\": seed, \"pixels\": pixels,\n                     \"two hidden layers\": accuracy(mlp, test_t),\n                     \"CNN\": accuracy(cnn, test_t.reshape(-1, 1, 8, 8))})\nresults = pd.DataFrame(rows)\nresults.groupby(\"pixels\")[[\"two hidden layers\", \"CNN\"]].mean().round(3)\n\n\n\n\n\n\n\n\ntwo hidden layers\nCNN\n\n\npixels\n\n\n\n\n\n\noriginal\n0.956\n0.975\n\n\nshuffled\n0.951\n0.954\n\n\n\n\n\n\n\n\n{\"two hidden layers\": n_params(make_mlp(64, 32)), \"CNN\": n_params(make_cnn())}\n\n{'two hidden layers': 6570, 'CNN': 1898}\n\n\n\n\nOn the original pixels, compare the two networks’ test accuracy and number of parameters.\n\nShuffling the pixels barely changes the accuracy of the network with two hidden layers. Explain why its first layer, \\(\\sum_j w_{kj}X_j\\), cannot tell the difference between the original and the shuffled pixels.\n\nWhy does the CNN lose accuracy when the pixels are shuffled? What does this tell you about the kind of data for which a CNN is a good choice?\n\n\n\n\n\n\n\nA convolutional network replaces the first dense layers with small filters that are shared across the image, followed by pooling. It uses many fewer parameters and depends on nearby pixels being related, which is why rearranging the pixels hurts it.\n\nData from Alpaydin, E. and Kaynak, C. (1998). Optical Recognition of Handwritten Digits. UCI Machine Learning Repository."
   },
   {
     "objectID": "index.html",

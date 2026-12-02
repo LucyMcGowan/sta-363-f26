@@ -709,8 +709,7 @@ window.Quarto = {
    
   <ul class="collapse">
   <li><a href="#setup" id="toc-setup" class="nav-link active" data-scroll-target="#setup">Setup</a></li>
-  <li><a href="#part-1-counting-parameters" id="toc-part-1-counting-parameters" class="nav-link" data-scroll-target="#part-1-counting-parameters">Part 1: Counting parameters</a></li>
-  <li><a href="#part-2-shuffled-pixels" id="toc-part-2-shuffled-pixels" class="nav-link" data-scroll-target="#part-2-shuffled-pixels">Part 2: Shuffled pixels</a></li>
+  <li><a href="#shuffled-pixels" id="toc-shuffled-pixels" class="nav-link" data-scroll-target="#shuffled-pixels">Shuffled pixels</a></li>
   </ul>
 <div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/lucymcgowan/sta-363-f26/edit/main/ex/18-ex.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/lucymcgowan/sta-363-f26/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -738,11 +737,11 @@ window.Quarto = {
 </header>
 
 
-<p>Both parts use the <code>digits</code> data from scikit-learn: 1797 handwritten digits, each an <span class="math inline">\(8 \times 8\)</span> grayscale image, with a third held out as a test set.</p>
+<p>The data are the <code>digits</code> images from scikit-learn: 1797 handwritten digits, each an <span class="math inline">\(8 \times 8\)</span> grayscale image, with a third held out as a test set.</p>
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup</h2>
 <p><code>fit</code> runs 50 epochs of minibatch gradient descent with cross-entropy loss, and <code>accuracy</code> is the proportion of test images classified correctly.</p>
-<div id="51838a95" class="cell" data-execution_count="1">
+<div id="97899825" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
@@ -797,87 +796,23 @@ window.Quarto = {
 <span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>        nn.Flatten(), nn.Linear(<span class="dv">16</span> <span class="op">*</span> <span class="dv">2</span> <span class="op">*</span> <span class="dv">2</span>, <span class="dv">10</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
-<section id="part-1-counting-parameters" class="level2">
-<h2 class="anchored" data-anchor-id="part-1-counting-parameters">Part 1: Counting parameters</h2>
-<p><code>make_mlp(K1, K2)</code> builds a network with 64 inputs, two hidden layers of <span class="math inline">\(K_1\)</span> and <span class="math inline">\(K_2\)</span> ReLU units, and 10 outputs.</p>
-<div id="f602a29e" class="cell" data-execution_count="2">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> K1, K2 <span class="kw">in</span> [(<span class="dv">16</span>, <span class="dv">8</span>), (<span class="dv">64</span>, <span class="dv">32</span>), (<span class="dv">128</span>, <span class="dv">16</span>)]:</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    net <span class="op">=</span> fit(make_mlp(K1, K2), Xtr, ytr)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"K1"</span>: K1, <span class="st">"K2"</span>: K2, <span class="st">"parameters"</span>: n_params(net),</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"test accuracy"</span>: accuracy(net, Xte)})</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="2">
-<div>
-
-
-<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">K1</th>
-<th data-quarto-table-cell-role="th">K2</th>
-<th data-quarto-table-cell-role="th">parameters</th>
-<th data-quarto-table-cell-role="th">test accuracy</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">0</td>
-<td>16</td>
-<td>8</td>
-<td>1266</td>
-<td>0.930</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">1</td>
-<td>64</td>
-<td>32</td>
-<td>6570</td>
-<td>0.963</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2</td>
-<td>128</td>
-<td>16</td>
-<td>10554</td>
-<td>0.948</td>
-</tr>
-</tbody>
-</table>
-
-</div>
-</div>
-</div>
-<div class="question">
-<ol type="1">
-<li>By hand, compute the number of parameters for <span class="math inline">\(K_1 = 64\)</span> and <span class="math inline">\(K_2 = 32\)</span>, split into the first hidden layer, the second hidden layer, and the output layer. Check your total against the table.<br>
-</li>
-<li><code>n_params(make_cnn())</code> is 1898. Its first layer, <code>nn.Conv2d(1, 8, kernel_size=3)</code>, has <span class="math inline">\(8 \times (9 + 1) = 80\)</span> parameters, compared with <span class="math inline">\(64 \times 65 = 4160\)</span> for <code>nn.Linear(64, 64)</code>. Explain where the difference comes from.<br>
-</li>
-</ol>
-</div>
-<div class="answer-space">
-
-</div>
-</section>
-<section id="part-2-shuffled-pixels" class="level2">
-<h2 class="anchored" data-anchor-id="part-2-shuffled-pixels">Part 2: Shuffled pixels</h2>
-<p><code>shuffle</code> moves every image’s 64 pixels to new positions, using the same rearrangement for every image. The code fits both networks to the original and the shuffled pixels, with three different starting seeds.</p>
-<div id="84e3af58" class="cell" data-execution_count="3">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>shuffle <span class="op">=</span> np.random.default_rng(<span class="dv">363</span>).permutation(<span class="dv">64</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> {<span class="st">"original"</span>: (Xtr, Xte), <span class="st">"shuffled"</span>: (Xtr[:, shuffle], Xte[:, shuffle])}</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> seed <span class="kw">in</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>]:</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> pixels, (train_t, test_t) <span class="kw">in</span> data.items():</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        mlp <span class="op">=</span> fit(make_mlp(<span class="dv">64</span>, <span class="dv">32</span>, seed), train_t, ytr)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        cnn <span class="op">=</span> fit(make_cnn(seed), train_t.reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">8</span>), ytr)</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        rows.append({<span class="st">"seed"</span>: seed, <span class="st">"pixels"</span>: pixels,</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"two hidden layers"</span>: accuracy(mlp, test_t),</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"CNN"</span>: accuracy(cnn, test_t.reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">8</span>))})</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> pd.DataFrame(rows)</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>results.groupby(<span class="st">"pixels"</span>)[[<span class="st">"two hidden layers"</span>, <span class="st">"CNN"</span>]].mean().<span class="bu">round</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="3">
+<section id="shuffled-pixels" class="level2">
+<h2 class="anchored" data-anchor-id="shuffled-pixels">Shuffled pixels</h2>
+<p><code>shuffle</code> moves every image’s 64 pixels to new positions, using the same rearrangement for every image. The code fits the network with two hidden layers and the CNN from class to the original and the shuffled pixels, with three different starting seeds, and averages the test accuracy over the seeds.</p>
+<div id="614c6252" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>shuffle <span class="op">=</span> np.random.default_rng(<span class="dv">363</span>).permutation(<span class="dv">64</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> {<span class="st">"original"</span>: (Xtr, Xte), <span class="st">"shuffled"</span>: (Xtr[:, shuffle], Xte[:, shuffle])}</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> seed <span class="kw">in</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>]:</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> pixels, (train_t, test_t) <span class="kw">in</span> data.items():</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        mlp <span class="op">=</span> fit(make_mlp(<span class="dv">64</span>, <span class="dv">32</span>, seed), train_t, ytr)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        cnn <span class="op">=</span> fit(make_cnn(seed), train_t.reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">8</span>), ytr)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        rows.append({<span class="st">"seed"</span>: seed, <span class="st">"pixels"</span>: pixels,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"two hidden layers"</span>: accuracy(mlp, test_t),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"CNN"</span>: accuracy(cnn, test_t.reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">8</span>))})</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> pd.DataFrame(rows)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>results.groupby(<span class="st">"pixels"</span>)[[<span class="st">"two hidden layers"</span>, <span class="st">"CNN"</span>]].mean().<span class="bu">round</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
 <div>
 
 
@@ -911,8 +846,16 @@ window.Quarto = {
 </div>
 </div>
 </div>
+<div id="a3bc771f" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>{<span class="st">"two hidden layers"</span>: n_params(make_mlp(<span class="dv">64</span>, <span class="dv">32</span>)), <span class="st">"CNN"</span>: n_params(make_cnn())}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<pre><code>{'two hidden layers': 6570, 'CNN': 1898}</code></pre>
+</div>
+</div>
 <div class="question">
 <ol type="1">
+<li>On the original pixels, compare the two networks’ test accuracy and number of parameters.<br>
+</li>
 <li>Shuffling the pixels barely changes the accuracy of the network with two hidden layers. Explain why its first layer, <span class="math inline">\(\sum_j w_{kj}X_j\)</span>, cannot tell the difference between the original and the shuffled pixels.<br>
 </li>
 <li>Why does the CNN lose accuracy when the pixels are shuffled? What does this tell you about the kind of data for which a CNN is a good choice?<br>

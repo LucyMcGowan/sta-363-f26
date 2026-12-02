@@ -169,23 +169,249 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 </li>
 <li>The output layer computes <span class="math inline">\(Z_0, \dots, Z_9\)</span> from the layer 2 activations<br>
 </li>
-<li><strong>Softmax</strong> turns these into class probabilities<br>
+</ul>
+</div></div>
+</section>
+<section id="why-more-layers" class="slide level2 small">
+<h2>Why more layers</h2>
+<ul>
+<li>One hidden layer with enough units can approximate most functions<br>
+</li>
+<li>Several layers of modest size are often easier to fit<br>
+</li>
+<li>Each layer builds new features out of the features of the layer before<br>
 </li>
 </ul>
-<p><span class="math display">\[f_m(X) = \frac{e^{Z_m}}{\sum_{\ell=0}^{9}e^{Z_\ell}}\]</span></p>
+</section>
+<section id="counting-parameters" class="slide level2 small">
+<h2>Counting parameters</h2>
+<div class="question">
+<p>How many parameters does a network with <span class="math inline">\(p = 64\)</span> inputs, <span class="math inline">\(K_1 = 64\)</span>, <span class="math inline">\(K_2 = 32\)</span> and 10 outputs have?</p>
+</div>
+<div class="fragment">
+<p><span class="math display">\[\underbrace{(64 + 1) \times 64}_{\text{layer 1}} + \underbrace{(64 + 1) \times 32}_{\text{layer 2}} + \underbrace{(32 + 1) \times 10}_{\text{output}} = 4160 + 2080 + 330 = 6570\]</span></p>
+</div>
+<div class="fragment">
 <div class="takeaway">
-<p>Fit by minimizing the <strong>cross-entropy</strong>, <span class="math inline">\(-\sum_i\sum_m y_{im}\log f_m(x_i)\)</span>, the multinomial negative log-likelihood.</p>
+<p>Each layer adds (units in the layer before <span class="math inline">\(+ 1\)</span>) <span class="math inline">\(\times\)</span> (units in this layer). The <code>MNIST</code> network in ISLP Section 10.2, with <span class="math inline">\(p = 784\)</span>, <span class="math inline">\(K_1 = 256\)</span> and <span class="math inline">\(K_2 = 128\)</span>, has 235,146.</p>
+</div>
+</div>
+</section>
+<section id="number-of-layers" class="slide level2 small">
+<h2>Number of layers</h2>
+
+<img data-src="18-multilayer-cnn_files/figure-revealjs/cell-4-output-1.png" class="quarto-figure quarto-figure-center r-stretch"><div class="source">
+<p>Networks with 1 to 6 hidden layers of 32 ReLU units, fit to the 1198 training digits with 50 epochs of minibatch gradient descent. Each point averages three starting seeds.</p>
+</div>
+<div class="fragment">
+<div class="question">
+<p>Why does test accuracy drift down from 1 to 4 layers? Why does even the training accuracy fall after that?</p>
+</div>
+</div>
+</section>
+<section id="choosing-the-number-of-layers" class="slide level2 small">
+<h2>Choosing the number of layers</h2>
+<ul>
+<li>The number of layers and the units per layer are tuning parameters<br>
+</li>
+<li>Choose them with a validation set, like <span class="math inline">\(\lambda\)</span> for the lasso<br>
+</li>
+<li>More layers add flexibility, and more parameters to overfit with<br>
+</li>
+<li>Very deep networks are harder to fit by gradient descent<br>
+</li>
+</ul>
+<div class="takeaway">
+<p>With 1198 small images, one hidden layer is likely enough. A deeper network may be better if you have large <span class="math inline">\(n\)</span> and structure in the inputs (like images).</p>
+</div>
+</section>
+<section id="pixels-as-features" class="slide level2 small">
+<h2>Pixels as features</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>Every unit in layer 1 has its own weight for each of the 64 pixels<br>
+</li>
+<li>Nearby pixels are related: strokes, edges, corners<br>
+</li>
+<li>The same stroke can appear anywhere in the image<br>
+</li>
+</ul>
+<div class="fragment">
+<div class="question">
+<p>What does a dense layer, <span class="math inline">\(\sum_j w_{kj}X_j\)</span>, know about which pixels are next to each other?</p>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="img/islp/fig10_6.jpg" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+<div class="source">
+<p>ISLP Figure 10.6. A <strong>convolutional neural network</strong> (CNN) finds small local features first, then combines them into larger shapes, and those into a class.</p>
 </div>
 </div></div>
 </section>
-<section id="convolution" class="slide level2 small">
-<h2>Convolution</h2>
+<section id="convolution-filter" class="slide level2 small">
+<h2>Convolution filter</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="math display">\[\text{image} = \begin{bmatrix} 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 \end{bmatrix}\]</span></p>
+</div><div class="column" style="width:50%;">
+<p><span class="math display">\[\text{filter} = \begin{bmatrix} 1 &amp; 0 &amp; -1\\ 1 &amp; 0 &amp; -1\\ 1 &amp; 0 &amp; -1 \end{bmatrix}\]</span></p>
+</div></div>
+<p>A <span class="math inline">\(5 \times 5\)</span> image of a vertical stroke, with 1 for ink and 0 for background, and a <span class="math inline">\(3 \times 3\)</span> <strong>convolution filter</strong>, a small grid of weights.</p>
+<div class="fragment">
+<div class="takeaway">
+<p>This filter adds up the left column of a patch and subtracts the right column, so it measures how different the two sides are: a vertical edge.</p>
+</div>
+</div>
+</section>
+<section id="filter-at-one-position" class="slide level2 small">
+<h2>Filter at one position</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="math display">\[\begin{bmatrix} \color{#007c86}{0} &amp; \color{#007c86}{0} &amp; \color{#007c86}{1} &amp; 0 &amp; 0\\ \color{#007c86}{0} &amp; \color{#007c86}{0} &amp; \color{#007c86}{1} &amp; 0 &amp; 0\\ \color{#007c86}{0} &amp; \color{#007c86}{0} &amp; \color{#007c86}{1} &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 \end{bmatrix}\]</span></p>
+</div><div class="column" style="width:50%;">
+<p><span class="math display">\[\begin{bmatrix} 1 &amp; 0 &amp; -1\\ 1 &amp; 0 &amp; -1\\ 1 &amp; 0 &amp; -1 \end{bmatrix}\]</span></p>
+</div></div>
+<p>Lay the filter over the top left <span class="math inline">\(3 \times 3\)</span> patch, in teal. Multiply each filter weight by the pixel under it, and add up the 9 products.</p>
+</section>
+<section id="one-output-value" class="slide level2 small">
+<h2>One output value</h2>
+<p>Each row of the patch is <span class="math inline">\((0, 0, 1)\)</span> and each row of the filter is <span class="math inline">\((1, 0, -1)\)</span>:</p>
+<div class="fragment">
+<p><span class="math display">\[\underbrace{1(0) + 0(0) - 1(1)}_{\text{row 1}} + \underbrace{1(0) + 0(0) - 1(1)}_{\text{row 2}} + \underbrace{1(0) + 0(0) - 1(1)}_{\text{row 3}} = -3\]</span></p>
+</div>
+<div class="fragment">
+<div class="takeaway">
+<p>One position gives one number. Here <span class="math inline">\(-3\)</span>: the right side of the patch has ink and the left side does not.</p>
+</div>
+</div>
+</section>
+<section id="sliding-the-filter" class="slide level2 small">
+<h2>Sliding the filter</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="math display">\[\begin{bmatrix} 0 &amp; \color{#007c86}{0} &amp; \color{#007c86}{1} &amp; \color{#007c86}{0} &amp; 0\\ 0 &amp; \color{#007c86}{0} &amp; \color{#007c86}{1} &amp; \color{#007c86}{0} &amp; 0\\ 0 &amp; \color{#007c86}{0} &amp; \color{#007c86}{1} &amp; \color{#007c86}{0} &amp; 0\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 \end{bmatrix}\]</span></p>
+</div><div class="column" style="width:50%;">
+<div class="question">
+<p>Slide the filter one column to the right, as shown in teal. What number do you get? What about one more column to the right?</p>
+</div>
+</div></div>
+<div class="fragment">
+<ul>
+<li>Columns 1 to 3: left column <span class="math inline">\(0\)</span>, right column <span class="math inline">\(1\)</span>, so <span class="math inline">\(3(0) - 3(1) = -3\)</span><br>
+</li>
+<li>Columns 2 to 4: left column <span class="math inline">\(0\)</span>, right column <span class="math inline">\(0\)</span>, so <span class="math inline">\(3(0) - 3(0) = 0\)</span><br>
+</li>
+<li>Columns 3 to 5: left column <span class="math inline">\(1\)</span>, right column <span class="math inline">\(0\)</span>, so <span class="math inline">\(3(1) - 3(0) = 3\)</span><br>
+</li>
+</ul>
+</div>
+</section>
+<section id="convolved-image" class="slide level2 small">
+<h2>Convolved image</h2>
+<p>The <strong>convolved image</strong>. Moving down a row repeats the same three numbers, since the stroke runs the full height of the image.</p>
+<div class="columns">
+<div class="column" style="width:40%;">
+<p><span class="math display">\[\begin{bmatrix} -3 &amp; 0 &amp; 3\\ -3 &amp; 0 &amp; 3\\ -3 &amp; 0 &amp; 3 \end{bmatrix}\]</span></p>
+</div><div class="column" style="width:60%;">
+<ul>
+<li>Filter left of the stroke: <span class="math inline">\(-3\)</span>, ink under its right column<br>
+</li>
+<li>Filter centred on the stroke: <span class="math inline">\(0\)</span>, the two sides cancel<br>
+</li>
+<li>Filter right of the stroke: <span class="math inline">\(3\)</span>, ink under its left column<br>
+</li>
+</ul>
+</div></div>
+<div class="takeaway">
+<p>A large value, positive or negative, marks a patch that looks like the filter: the two edges of the stroke.</p>
+</div>
+</section>
+<section id="horizontal-edge-filter" class="slide level2 small">
+<h2>Horizontal edge filter</h2>
+<p><span class="math display">\[\begin{bmatrix} 1 &amp; 1 &amp; 1\\ 0 &amp; 0 &amp; 0\\ -1 &amp; -1 &amp; -1 \end{bmatrix}\]</span></p>
+<div class="question">
+<p>This filter adds up the top row of a patch and subtracts the bottom row. What convolved image does it give for the vertical stroke?</p>
+</div>
+<div class="fragment">
+<div class="takeaway">
+<p>All zeros. Every column of the image is constant, so the top and bottom rows of each patch are the same and cancel. A filter responds only to the pattern it is built to match.</p>
+</div>
+</div>
+</section>
+<section id="padding" class="slide level2 small">
+<h2>Padding</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="math display">\[\begin{bmatrix} 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 0 &amp; 1 &amp; 0 &amp; 0 &amp; 0\\ 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 &amp; 0 \end{bmatrix}\]</span></p>
+</div><div class="column" style="width:50%;">
+<ul>
+<li>A <span class="math inline">\(3 \times 3\)</span> filter fits in only <span class="math inline">\(3 \times 3\)</span> positions of a <span class="math inline">\(5 \times 5\)</span> image<br>
+</li>
+<li><strong>Padding</strong> adds a border of zeros so the filter can be centred on every pixel<br>
+</li>
+<li>With padding, the convolved image is the same size as the image<br>
+</li>
+</ul>
+</div></div>
+</section>
+<section id="nn.conv2d" class="slide level2 small">
+<h2>nn.Conv2d</h2>
+<p><code>nn.Conv2d(1, 8, kernel_size=3, padding=1)</code> is a convolution layer.</p>
+<ul>
+<li><code>1</code>: the image has one channel, grayscale (a color image has 3, red, green, blue)<br>
+</li>
+<li><code>8</code>: the layer has 8 filters, each giving its own convolved image, called a <strong>channel</strong><br>
+</li>
+<li><code>kernel_size=3</code>: each filter is <span class="math inline">\(3 \times 3\)</span><br>
+</li>
+<li><code>padding=1</code>: a one pixel border of zeros, so an <span class="math inline">\(8 \times 8\)</span> digit gives <span class="math inline">\(8 \times 8\)</span> channels<br>
+</li>
+</ul>
+</section>
+<section id="weight-sharing" class="slide level2 small">
+<h2>Weight sharing</h2>
+<div class="question">
+<p>How many parameters does <code>nn.Conv2d(1, 8, kernel_size=3, padding=1)</code> have, counting one bias per filter? How many does <code>nn.Linear(64, 64)</code> have?</p>
+</div>
+<div class="fragment">
+<div class="takeaway">
+<p><span class="math inline">\(8 \times (9 + 1) = 80\)</span> against <span class="math inline">\(64 \times (64 + 1) = 4160\)</span>. Each filter has 9 weights, and the same 9 are used at every position of the image.</p>
+</div>
+</div>
+<div class="fragment">
+<ul>
+<li>A dense unit learns a separate weight for every pixel<br>
+</li>
+<li>A filter learns one small pattern and looks for it everywhere<br>
+</li>
+<li>An edge in the top left and an edge in the bottom right use the same weights<br>
+</li>
+</ul>
+</div>
+</section>
+<section id="convolution-on-a-digit" class="slide level2 small">
+<h2>Convolution on a digit</h2>
 
-<img data-src="18-multilayer-cnn_files/figure-revealjs/cell-4-output-1.png" class="quarto-figure quarto-figure-center r-stretch"><div class="source">
-<p>An <span class="math inline">\(8 \times 8\)</span> handwritten 4 from <code>load_digits</code>, convolved with two <span class="math inline">\(3 \times 3\)</span> filters, shown as absolute values. Dark pixels are where a patch of the image matches the filter.</p>
+<img data-src="18-multilayer-cnn_files/figure-revealjs/cell-5-output-1.png" class="quarto-figure quarto-figure-center r-stretch"><div class="source">
+<p>An <span class="math inline">\(8 \times 8\)</span> handwritten 4 from <code>load_digits</code> and its two convolved images, each <span class="math inline">\(8 \times 8\)</span> because of padding. The vertical edge filter is the one from the example, and the horizontal edge filter is the same filter turned on its side. Shown as absolute values, so a dark pixel is a patch that matches the filter in either direction.</p>
 </div>
 <div class="takeaway">
-<p>A <strong>convolution filter</strong> slides over every small patch of the image and takes the sum of the elementwise products. A CNN estimates the filter weights, and the same 9 weights are used at every location.</p>
+<p>Each output pixel summarizes one <span class="math inline">\(3 \times 3\)</span> neighbourhood of the image, and the same 9 weights are used at every position, so an edge is detected wherever it appears.</p>
+</div>
+</section>
+<section id="learned-filters" class="slide level2 small">
+<h2>Learned filters</h2>
+
+<img data-src="18-multilayer-cnn_files/figure-revealjs/cell-6-output-1.png" class="quarto-figure quarto-figure-center r-stretch"><div class="source">
+<p>Top: the 8 filters in the first layer of the CNN fit to the training digits, with positive weights in green and negative weights in pink. Bottom: each filter’s convolved image of the 4, after the ReLU.</p>
+</div>
+<div class="takeaway">
+<p>We choose the number and size of the filters. Their weights are estimated by gradient descent along with every other weight, so the CNN decides which patterns are worth detecting.</p>
 </div>
 </section>
 <section id="pooling" class="slide level2 small">
@@ -201,8 +427,8 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 </section>
 <section id="digits" class="slide level2 small">
 <h2>Digits</h2>
-<div id="b71c482b" class="cell" data-execution_count="4">
-<div class="cell-output cell-output-display" data-execution_count="4">
+<div id="e6c11a6f" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display" data-execution_count="6">
 <div>
 <style scoped="">
     .dataframe tbody tr th:only-of-type {
@@ -254,19 +480,6 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 <div class="question">
 <p>The CNN has fewer parameters than the network with two hidden layers. Where did the savings come from?</p>
 </div>
-</section>
-<section id="application-exercise-18" class="slide level2">
-<h2>Application exercise 18</h2>
-<div class="takeaway">
-<p>Complete Parts 1 and 2. <a href="../ex/18-ex.html">ex/18-ex</a></p>
-</div>
-</section>
-<section id="before-friday" class="slide level2">
-<h2>Before Friday</h2>
-<ul>
-<li>Review ISLP Sections 10.1 to 10.3 and 10.7<br>
-</li>
-</ul>
 
 
 </section>
