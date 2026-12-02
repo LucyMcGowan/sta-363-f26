@@ -94,21 +94,21 @@
     "href": "slides/18-multilayer-cnn.html#convolution-filter",
     "title": "Multilayer and convolutional networks",
     "section": "Convolution filter",
-    "text": "Convolution filter\n\n\n\\[\\text{image} = \\begin{bmatrix} 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0 \\end{bmatrix}\\]\n\n\\[\\text{filter} = \\begin{bmatrix} 1 & 0 & -1\\\\ 1 & 0 & -1\\\\ 1 & 0 & -1 \\end{bmatrix}\\]\n\nA \\(5 \\times 5\\) image of a vertical stroke, with 1 for ink and 0 for background, and a \\(3 \\times 3\\) convolution filter, a small grid of weights.\n\n\nThis filter adds up the left column of a patch and subtracts the right column, so it measures how different the two sides are: a vertical edge."
+    "text": "Convolution filter\n\n\n\\[\\text{image} = \\begin{bmatrix} 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0 \\end{bmatrix}\\]\n\n\\[\\text{filter} = \\begin{bmatrix} 1 & 0 & -1\\\\ 1 & 0 & -1\\\\ 1 & 0 & -1 \\end{bmatrix}\\]\n\nA \\(5 \\times 5\\) image of a vertical stroke, with 1 for a filled pixel and 0 for an empty one, and a \\(3 \\times 3\\) convolution filter, a small grid of weights.\n\n\nThis filter adds up the left column of a patch and subtracts the right column, so it measures how different the two sides are: a vertical edge."
   },
   {
     "objectID": "slides/18-multilayer-cnn.html#filter-at-one-position",
     "href": "slides/18-multilayer-cnn.html#filter-at-one-position",
     "title": "Multilayer and convolutional networks",
     "section": "Filter at one position",
-    "text": "Filter at one position\n\n\n\\[\\begin{bmatrix} \\color{#007c86}{0} & \\color{#007c86}{0} & \\color{#007c86}{1} & 0 & 0\\\\ \\color{#007c86}{0} & \\color{#007c86}{0} & \\color{#007c86}{1} & 0 & 0\\\\ \\color{#007c86}{0} & \\color{#007c86}{0} & \\color{#007c86}{1} & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0 \\end{bmatrix}\\]\n\n\\[\\begin{bmatrix} 1 & 0 & -1\\\\ 1 & 0 & -1\\\\ 1 & 0 & -1 \\end{bmatrix}\\]\n\nLay the filter over the top left \\(3 \\times 3\\) patch, in teal. Multiply each filter weight by the pixel under it, and add up the 9 products."
+    "text": "Filter at one position\n\n\n\\[\\begin{bmatrix} \\color{#007c86}{0} & \\color{#007c86}{0} & \\color{#007c86}{1} & 0 & 0\\\\ \\color{#007c86}{0} & \\color{#007c86}{0} & \\color{#007c86}{1} & 0 & 0\\\\ \\color{#007c86}{0} & \\color{#007c86}{0} & \\color{#007c86}{1} & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0\\\\ 0 & 0 & 1 & 0 & 0 \\end{bmatrix}\\]\n\n\\[\\begin{bmatrix} 1 & 0 & -1\\\\ 1 & 0 & -1\\\\ 1 & 0 & -1 \\end{bmatrix}\\]\n\nLay the filter over the top left \\(3 \\times 3\\) patch, in teal. You then multiply each filter weight by the pixel under it, and add up the 9 products."
   },
   {
     "objectID": "slides/18-multilayer-cnn.html#one-output-value",
     "href": "slides/18-multilayer-cnn.html#one-output-value",
     "title": "Multilayer and convolutional networks",
     "section": "One output value",
-    "text": "One output value\nEach row of the patch is \\((0, 0, 1)\\) and each row of the filter is \\((1, 0, -1)\\):\n\n\\[\\underbrace{1(0) + 0(0) - 1(1)}_{\\text{row 1}} + \\underbrace{1(0) + 0(0) - 1(1)}_{\\text{row 2}} + \\underbrace{1(0) + 0(0) - 1(1)}_{\\text{row 3}} = -3\\]\n\n\n\nOne position gives one number. Here \\(-3\\): the right side of the patch has ink and the left side does not."
+    "text": "One output value\nEach row of the patch is \\((0, 0, 1)\\) and each row of the filter is \\((1, 0, -1)\\):\n\n\\[\\underbrace{1(0) + 0(0) - 1(1)}_{\\text{row 1}} + \\underbrace{1(0) + 0(0) - 1(1)}_{\\text{row 2}} + \\underbrace{1(0) + 0(0) - 1(1)}_{\\text{row 3}} = -3\\]\n\n\n\nWe get \\(-3\\) the right column of the patch have filled pixels and the left column does not."
   },
   {
     "objectID": "slides/18-multilayer-cnn.html#sliding-the-filter",
@@ -122,7 +122,7 @@
     "href": "slides/18-multilayer-cnn.html#convolved-image",
     "title": "Multilayer and convolutional networks",
     "section": "Convolved image",
-    "text": "Convolved image\nThe convolved image. Moving down a row repeats the same three numbers, since the stroke runs the full height of the image.\n\n\n\\[\\begin{bmatrix} -3 & 0 & 3\\\\ -3 & 0 & 3\\\\ -3 & 0 & 3 \\end{bmatrix}\\]\n\n\nFilter left of the stroke: \\(-3\\), ink under its right column\n\nFilter centred on the stroke: \\(0\\), the two sides cancel\n\nFilter right of the stroke: \\(3\\), ink under its left column\n\n\n\n\nA large value, positive or negative, marks a patch that looks like the filter: the two edges of the stroke."
+    "text": "Convolved image\nThe convolved image. Moving down a row repeats the same three numbers, since the stroke runs the full height of the image.\n\n\n\\[\\begin{bmatrix} -3 & 0 & 3\\\\ -3 & 0 & 3\\\\ -3 & 0 & 3 \\end{bmatrix}\\]\n\n\nFilter left of the stroke: \\(-3\\), ink under its right column\n\nFilter centred on the stroke: \\(0\\), the two sides cancel\n\nFilter right of the stroke: \\(3\\), ink under its left column\n\n\n\n\nlarge values (positive or negative) let us know that that region looks like the filter."
   },
   {
     "objectID": "slides/18-multilayer-cnn.html#horizontal-edge-filter",
@@ -150,28 +150,28 @@
     "href": "slides/18-multilayer-cnn.html#weight-sharing",
     "title": "Multilayer and convolutional networks",
     "section": "Weight sharing",
-    "text": "Weight sharing\n\nHow many parameters does nn.Conv2d(1, 8, kernel_size=3, padding=1) have, counting one bias per filter? How many does nn.Linear(64, 64) have?\n\n\n\n\\(8 \\times (9 + 1) = 80\\) against \\(64 \\times (64 + 1) = 4160\\). Each filter has 9 weights, and the same 9 are used at every position of the image.\n\n\n\n\nA dense unit learns a separate weight for every pixel\n\nA filter learns one small pattern and looks for it everywhere\n\nAn edge in the top left and an edge in the bottom right use the same weights"
+    "text": "Weight sharing\n\nHow many parameters does nn.Conv2d(1, 8, kernel_size=3, padding=1) have, counting one bias per filter? How many does nn.Linear(64, 64) have?\n\n\n\n\\(8 \\times (9 + 1) = 80\\) compared to \\(64 \\times (64 + 1) = 4160\\). Each filter has 9 weights, and the same 9 are used at every position of the image.\n\n\n\n\nA dense unit learns a separate weight for every pixel\n\nA filter learns one small pattern and looks for it everywhere\n\nAn edge in the top left and an edge in the bottom right will use same weights"
   },
   {
     "objectID": "slides/18-multilayer-cnn.html#convolution-on-a-digit",
     "href": "slides/18-multilayer-cnn.html#convolution-on-a-digit",
     "title": "Multilayer and convolutional networks",
     "section": "Convolution on a digit",
-    "text": "Convolution on a digit\n\n\nAn \\(8 \\times 8\\) handwritten 4 from load_digits and its two convolved images, each \\(8 \\times 8\\) because of padding. The vertical edge filter is the one from the example, and the horizontal edge filter is the same filter turned on its side. Shown as absolute values, so a dark pixel is a patch that matches the filter in either direction.\n\n\nEach output pixel summarizes one \\(3 \\times 3\\) neighbourhood of the image, and the same 9 weights are used at every position, so an edge is detected wherever it appears."
+    "text": "Convolution on a digit\n\n\nAn \\(8 \\times 8\\) handwritten 4 from load_digits and its two convolved images, each \\(8 \\times 8\\) because of padding. The vertical edge filter is the one from the example, and the horizontal edge filter is the same filter turned on its side. Shown as absolute values, so a dark pixel is a patch that matches the filter in either direction.\n\n\nEach output pixel summarizes one \\(3 \\times 3\\) neighborhood of the image, and the same 9 weights are used at every position, so an edge is detected wherever it appears."
   },
   {
     "objectID": "slides/18-multilayer-cnn.html#learned-filters",
     "href": "slides/18-multilayer-cnn.html#learned-filters",
     "title": "Multilayer and convolutional networks",
     "section": "Learned filters",
-    "text": "Learned filters\n\n\nTop: the 8 filters in the first layer of the CNN fit to the training digits, with positive weights in green and negative weights in pink. Bottom: each filter’s convolved image of the 4, after the ReLU.\n\n\nWe choose the number and size of the filters. Their weights are estimated by gradient descent along with every other weight, so the CNN decides which patterns are worth detecting."
+    "text": "Learned filters\n\n\nTop: the 8 filters in the first layer of the CNN fit to the training digits, with positive weights in green and negative weights in pink. Bottom: each filter’s convolved image of the 4, after the ReLU.\n\n\nWe choose the number and size of the filters. Their weights are estimated by gradient descent along with every other weight."
   },
   {
     "objectID": "slides/18-multilayer-cnn.html#pooling",
     "href": "slides/18-multilayer-cnn.html#pooling",
     "title": "Multilayer and convolutional networks",
     "section": "Pooling",
-    "text": "Pooling\n\\[\\text{max pool}\\begin{bmatrix} 1 & 2 & 5 & 3\\\\ 3 & 0 & 1 & 2\\\\ 2 & 1 & 3 & 4\\\\ 1 & 1 & 2 & 0 \\end{bmatrix} \\rightarrow \\begin{bmatrix} 3 & 5\\\\ 2 & 4 \\end{bmatrix}\\]\n\n\nISLP Figure 10.8. A CNN alternates convolution and pooling layers, then flattens the result into an ordinary dense layer and a softmax output.\n\n\nEach \\(2 \\times 2\\) block becomes its largest value, so the image shrinks by half in each direction and no parameters are added."
+    "text": "Pooling\n\\[\\text{max pool}\\begin{bmatrix} 1 & 2 & 5 & 3\\\\ 3 & 0 & 1 & 2\\\\ 2 & 1 & 3 & 4\\\\ 1 & 1 & 2 & 0 \\end{bmatrix} \\rightarrow \\begin{bmatrix} 3 & 5\\\\ 2 & 4 \\end{bmatrix}\\]\n\n\nISLP Figure 10.8. A CNN alternates convolution and pooling layers, then flattens the result into an ordinary dense layer and a softmax output.\n\n\nEach \\(2 \\times 2\\) block becomes its largest value, so the image shrinks by half in each direction."
   },
   {
     "objectID": "slides/18-multilayer-cnn.html#digits",

@@ -261,7 +261,7 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 </div><div class="column" style="width:50%;">
 <p><span class="math display">\[\text{filter} = \begin{bmatrix} 1 &amp; 0 &amp; -1\\ 1 &amp; 0 &amp; -1\\ 1 &amp; 0 &amp; -1 \end{bmatrix}\]</span></p>
 </div></div>
-<p>A <span class="math inline">\(5 \times 5\)</span> image of a vertical stroke, with 1 for ink and 0 for background, and a <span class="math inline">\(3 \times 3\)</span> <strong>convolution filter</strong>, a small grid of weights.</p>
+<p>A <span class="math inline">\(5 \times 5\)</span> image of a vertical stroke, with 1 for a filled pixel and 0 for an empty one, and a <span class="math inline">\(3 \times 3\)</span> <strong>convolution filter</strong>, a small grid of weights.</p>
 <div class="fragment">
 <div class="takeaway">
 <p>This filter adds up the left column of a patch and subtracts the right column, so it measures how different the two sides are: a vertical edge.</p>
@@ -276,7 +276,7 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 </div><div class="column" style="width:50%;">
 <p><span class="math display">\[\begin{bmatrix} 1 &amp; 0 &amp; -1\\ 1 &amp; 0 &amp; -1\\ 1 &amp; 0 &amp; -1 \end{bmatrix}\]</span></p>
 </div></div>
-<p>Lay the filter over the top left <span class="math inline">\(3 \times 3\)</span> patch, in teal. Multiply each filter weight by the pixel under it, and add up the 9 products.</p>
+<p>Lay the filter over the top left <span class="math inline">\(3 \times 3\)</span> patch, in teal. You then multiply each filter weight by the pixel under it, and add up the 9 products.</p>
 </section>
 <section id="one-output-value" class="slide level2 small">
 <h2>One output value</h2>
@@ -286,7 +286,7 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 </div>
 <div class="fragment">
 <div class="takeaway">
-<p>One position gives one number. Here <span class="math inline">\(-3\)</span>: the right side of the patch has ink and the left side does not.</p>
+<p>We get <span class="math inline">\(-3\)</span> the right column of the patch have filled pixels and the left column does not.</p>
 </div>
 </div>
 </section>
@@ -328,7 +328,7 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 </ul>
 </div></div>
 <div class="takeaway">
-<p>A large value, positive or negative, marks a patch that looks like the filter: the two edges of the stroke.</p>
+<p>large values (positive or negative) let us know that that region looks like the filter.</p>
 </div>
 </section>
 <section id="horizontal-edge-filter" class="slide level2 small">
@@ -380,7 +380,7 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 </div>
 <div class="fragment">
 <div class="takeaway">
-<p><span class="math inline">\(8 \times (9 + 1) = 80\)</span> against <span class="math inline">\(64 \times (64 + 1) = 4160\)</span>. Each filter has 9 weights, and the same 9 are used at every position of the image.</p>
+<p><span class="math inline">\(8 \times (9 + 1) = 80\)</span> compared to <span class="math inline">\(64 \times (64 + 1) = 4160\)</span>. Each filter has 9 weights, and the same 9 are used at every position of the image.</p>
 </div>
 </div>
 <div class="fragment">
@@ -389,7 +389,7 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 </li>
 <li>A filter learns one small pattern and looks for it everywhere<br>
 </li>
-<li>An edge in the top left and an edge in the bottom right use the same weights<br>
+<li>An edge in the top left and an edge in the bottom right will use same weights<br>
 </li>
 </ul>
 </div>
@@ -401,7 +401,7 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 <p>An <span class="math inline">\(8 \times 8\)</span> handwritten 4 from <code>load_digits</code> and its two convolved images, each <span class="math inline">\(8 \times 8\)</span> because of padding. The vertical edge filter is the one from the example, and the horizontal edge filter is the same filter turned on its side. Shown as absolute values, so a dark pixel is a patch that matches the filter in either direction.</p>
 </div>
 <div class="takeaway">
-<p>Each output pixel summarizes one <span class="math inline">\(3 \times 3\)</span> neighbourhood of the image, and the same 9 weights are used at every position, so an edge is detected wherever it appears.</p>
+<p>Each output pixel summarizes one <span class="math inline">\(3 \times 3\)</span> neighborhood of the image, and the same 9 weights are used at every position, so an edge is detected wherever it appears.</p>
 </div>
 </section>
 <section id="learned-filters" class="slide level2 small">
@@ -411,7 +411,7 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 <p>Top: the 8 filters in the first layer of the CNN fit to the training digits, with positive weights in green and negative weights in pink. Bottom: each filter’s convolved image of the 4, after the ReLU.</p>
 </div>
 <div class="takeaway">
-<p>We choose the number and size of the filters. Their weights are estimated by gradient descent along with every other weight, so the CNN decides which patterns are worth detecting.</p>
+<p>We choose the number and size of the filters. Their weights are estimated by gradient descent along with every other weight.</p>
 </div>
 </section>
 <section id="pooling" class="slide level2 small">
@@ -422,12 +422,12 @@ Dr.&nbsp;Lucy D’Agostino McGowan
 <p>ISLP Figure 10.8. A CNN alternates convolution and pooling layers, then flattens the result into an ordinary dense layer and a softmax output.</p>
 </div>
 <div class="takeaway">
-<p>Each <span class="math inline">\(2 \times 2\)</span> block becomes its largest value, so the image shrinks by half in each direction and no parameters are added.</p>
+<p>Each <span class="math inline">\(2 \times 2\)</span> block becomes its largest value, so the image shrinks by half in each direction.</p>
 </div>
 </section>
 <section id="digits" class="slide level2 small">
 <h2>Digits</h2>
-<div id="e6c11a6f" class="cell" data-execution_count="6">
+<div id="910859a2" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display" data-execution_count="6">
 <div>
 <style scoped="">
