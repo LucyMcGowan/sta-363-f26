@@ -1,5 +1,5 @@
 ---
-title: "Problem set 8: Bagging, random forests and boosting"
+title: "Problem set 8: Bagging, random forests, and boosting"
 subtitle: "STA 363 | Posted November 13 | Due Friday, November 20"
 jupyter: python3
 ---
@@ -34,19 +34,18 @@ observation $x_0$, the ten trees estimate $P(\text{Red} \mid X = x_0)$ as
 
 $$0.1,\ 0.15,\ 0.2,\ 0.2,\ 0.55,\ 0.6,\ 0.6,\ 0.65,\ 0.7,\ 0.75.$$
 
-There are two common ways to combine these into one prediction. A **majority
-vote** lets each tree predict Red when its estimate is above 0.5, then predicts
+There are two common ways to combine these into one prediction. A **majority vote** lets each tree predict Red when its estimate is above 0.5, then predicts
 the class with the most votes. **Averaging the probabilities** predicts Red when
 the mean of the ten estimates is above 0.5.
 
 a. By hand, which class does the majority vote predict for $x_0$?
 b. By hand, which class does averaging the probabilities predict for $x_0$?
 c. Explain why the two approaches disagree for $x_0$. Hint: compare how far the estimates on each side of 0.5 are from 0.5.
-d. Bagged trees are grown deep and are not pruned. Suppose each tree is grown until every leaf holds training observations from a single class. What values can each tree's estimate take? Explain why the majority vote and the averaged probability then always predict the same class.
+d. Bagged trees are grown deep and are not pruned. Suppose each tree is grown until every leaf has training observations from just a single class. What values can each tree's estimate take? Explain why the majority vote and the averaged probability then always predict the same class.
 
 `RandomForestClassifier` with `max_features=None` is bagging for
 classification. `min_samples_leaf` sets the fewest training observations a leaf
-may hold, so `min_samples_leaf=10` grows shallower trees whose leaves often mix
+can have, so `min_samples_leaf=10` grows shallower trees whose leaves often mix
 the two classes. The code below reads in `Carseats`, where `High` is Yes when `Sales` is above 8, and splits the 400 stores in
 half. `tree_probs` returns each tree's estimate of $P(\text{High} = \text{Yes})$,
 with one row per tree and one column per store.
@@ -65,7 +64,7 @@ def tree_probs(forest, X_new):
                      for tree in forest.estimators_])
 ```
 
-e. Fill in the blanks below. Each forest has 501 trees, an odd number, so the vote cannot tie. For each random forest, how many distinct estimates do the trees give, and for how many of the 200 test stores do the two rules disagree? Does this match part d? Which rule does `forest.predict` follow?
+e. Fill in the blanks below. For each random forest, how many distinct estimates do the trees give, and for how many of the 200 test stores do the two rules disagree? Does this match part d? Which rule does `forest.predict` follow?
 
 ::: {.no-answer}
 :::
@@ -102,20 +101,18 @@ gives an **additive model**, a model of the form
 
 $$f(X) = \sum_{j=1}^{p} f_j(X_j),$$
 
-where each $f_j$ depends only on the single predictor $X_j$. The boosted model
-from lecture is
+where each $f_j$ depends only on the single predictor $X_j$. The boosted model is
 
 $$\hat{f}(x) = \sum_{b=1}^{B}\lambda\hat{f}^b(x).$$
 
 a. Explain why boosting with stumps gives an additive model. Hint: what does the prediction of a single stump depend on? Group the $B$ shrunken stumps by the predictor each one splits on.
 
-The loop below is the boosting loop from lecture, fit to `Sales` in `Carseats`
-with the 11 columns of `X_seats` from Question 1. The fit
-starts at the mean of `Sales` rather than at 0, as `GradientBoostingRegressor`
+The loop below is using boosting to predict `Sales` in `Carseats`
+with the 11 columns of `X_seats` from Question 1. The prediction begins at the mean of `Sales` (rather than at 0, where we started in the lecture) like the function `GradientBoostingRegressor`
 does, so the residuals start at `Sales` minus its mean. It also uses
 $\lambda = 0.1$. `stump.tree_.feature[0]` is the column number of the
 predictor used at a tree's first split, which for a stump is its only split,
-and `split_on` records the name of that predictor for every stump. The table at
+and `split_on` saves the name of that predictor for every stump. The table at
 the end counts how many of the first 200 stumps and how many of the last 200
 split on each predictor.
 
@@ -149,7 +146,7 @@ pd.DataFrame({
 ::: {.answer}
 :::
 
-c. `f_j` below adds up the shrunken stumps that split on one column, which is the $f_j$ from part a. Fill in the blanks. What does the last line check, and how does its output confirm part a?
+c. `f_j` below adds up the shrunken stumps that split on one column, which is the $f_j$ from part a. Fill in the blanks. What is the last line checking? How does this confirm part a?
 
 ::: {.no-answer}
 :::
@@ -174,7 +171,7 @@ np.allclose(sales.mean() + parts.sum(axis=1), f_hat)
 The code below plots $f_{\text{Price}}$ across the observed prices. `grid`
 copies the first store 200 times and then replaces its price.
 
-d. Why would copying a different store into `grid` give the same curve? By about how much does the boosted model lower predicted sales when the price rises from 100 to 140? Compare with 40 times the coefficient on `Price` from `LinearRegression().fit(X_seats, sales)`.
+d. Why would copying a different store into `grid` give the same curve? By about how much does the boosted model lower predicted sales when the price changes from 100 to 140? Compare with 40 times the coefficient on `Price` from `LinearRegression().fit(X_seats, sales)`.
 
 ::: {.no-answer}
 :::
@@ -195,7 +192,7 @@ plt.show()
 ::: {.answer}
 :::
 
-e. With $d = 2$, a tree can split on `ShelveLoc_Good` and then split only the good-shelf stores on `Price`, giving three leaves. Explain why its prediction cannot be written as a function of `ShelveLoc_Good` plus a function of `Price` unless two leaves predict the same sales.
+e. With $d = 2$, a tree can split on `ShelveLoc_Good` and then split only the good-shelf stores on `Price`, giving three leaf nodes. Explain why the prediction cannot be written as a function of `ShelveLoc_Good` plus a function of `Price` (i.e., it cannot be only additive) unless two leaves predict the same sales.
 
 In application exercise 15, logistic regression beat the classification trees
 on `High`. For part f, set
@@ -212,11 +209,10 @@ f. Use `cross_val_score` and `cv` to find the CV MSE of `LinearRegression()` and
 
 ## 3.
 
-The `Caravan` data includes whether each of 5,822
-customers bought caravan insurance, and 348 of them did. Below, the first 1,000
+The `Caravan` data includes whether 5,822 customers bought caravan insurance (348 of them did). Below, the first 1,000
 customers are the training set and the remaining 4,822 form the test set. Names starting
 with P give a customer's contribution to one type of insurance policy and names
-starting with A give the number of policies of that type, so `PPERSAUT` is the
+starting with A give the number of policies of that type, so for example `PPERSAUT` is the
 contribution to car policies.
 
 ```{python}
@@ -228,14 +224,10 @@ y_train, y_test = y_car.iloc[:1000], y_car.iloc[1000:]
 int(y_train.sum()), int(y_test.sum())
 ```
 
-`GradientBoostingClassifier` boosts trees for a two-class response. Each tree
-is fit to the gap between the 0/1 response and the current estimated
-probability, and the shrunken trees add up on the log-odds scale, the same
-scale as logistic regression. `learning_rate` is $\lambda$ and
-`max_leaf_nodes` is $d + 1$, as in `GradientBoostingRegressor`, and
-`.predict_proba()` returns estimated probabilities.
+We are going to use the function `GradientBoostingClassifier` for boosting. The trees
+are fit to the distance between the 0/1 response and the current estimated probability, and the shrunken trees are combined on the log-odds scale (the same scale as logistic regression). `learning_rate` is $\lambda$ and `max_leaf_nodes` is $d + 1$ (like `GradientBoostingRegressor`) and `.predict_proba()` returns estimated probabilities.
 
-a. Fit `GradientBoostingClassifier` to the training set with 1,000 stumps, $\lambda = 0.01$ and `random_state=363`, and save it as `boost`. Which five predictors have the largest `feature_importances_`? How many of the 85 have an importance of exactly 0? How can that happen?
+a. Fit `GradientBoostingClassifier` to the training set with 1,000 stumps, $\lambda = 0.01$ and `random_state=363`, and save it as `boost`. Which five predictors have the largest `feature_importances_`? How many of the 85 predictors have an importance of 0? How can that happen?
 
 ::: {.code-cell}
 :::
@@ -243,10 +235,9 @@ a. Fit `GradientBoostingClassifier` to the training set with 1,000 stumps, $\lam
 ::: {.answer}
 :::
 
-Your book predicts a purchase when the estimated probability of a purchase is above
-20%. A customer mailed a brochure at random buys about 6% of the time.
+Your book predicts a purchase when the estimated probability of a purchase is above 20%. A customer who is mailed a brochure at random buys about 6% of the time.
 
-b. Use `boost` to estimate the probability of a purchase for each test customer, save the predictions above 20% as `flagged`, and form `confusion_matrix(y_test, flagged)`. What fraction of the flagged customers purchase, compared with 6%? How many would a threshold of 50% flag?
+b. Use `boost` to estimate the probability of a purchase for each test customer, save the predictions above 20% as `flagged`, and run `confusion_matrix(y_test, flagged)`. What fraction of the flagged customers purchase, compared with 6%? How many would customers would be flagged if the threshold is 50%?
 
 ::: {.code-cell}
 :::
@@ -254,7 +245,7 @@ b. Use `boost` to estimate the probability of a purchase for each test customer,
 ::: {.answer}
 :::
 
-c. Fill in the blanks below to repeat part b for logistic regression and a random forest. Which model has the highest precision at 20%, and how many customers does each one flag?
+c. Fill in the blanks below to repeat part b for logistic regression and a random forest. Which model has the highest precision at 20%? How many customers does each one flag?
 
 ::: {.no-answer}
 :::
@@ -288,8 +279,7 @@ pd.DataFrame(rows).round(3)
 ::: {.answer}
 :::
 
-The forest's `oob_score_` is its OOB accuracy: each training customer is
-predicted by the trees that left it out, with a threshold of 50%.
+The random forest's `oob_score_` is its OOB accuracy: each training customer is predicted using the trees that left it out (using a threshold of 50%).
 
 d. Compare `models["random forest"].oob_score_` with the accuracy of predicting no purchase for every training customer. Why is OOB accuracy a poor guide to how useful this random forest is for choosing who gets a brochure?
 
@@ -299,8 +289,7 @@ d. Compare `models["random forest"].oob_score_` with the accuracy of predicting 
 ::: {.answer}
 :::
 
-The three models flag different numbers of customers, so their precisions in
-part c compare different mailing sizes.
+The three models flag different numbers of customers, so their precisions in part c compare different mailing sizes.
 
 e. Suppose the company can mail as many brochures as boosting flagged in part b. Fill in the blanks below to find each model's precision among that many test customers with the highest estimated probabilities. Which model would you use to choose who gets a brochure?
 
