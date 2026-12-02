@@ -445,7 +445,7 @@ f(X) &amp;= \beta_0 + \sum_{k=1}^{K}\beta_k\left(w_{k0} + \sum_{j=1}^{p}w_{kj}X_
 </div>
 <div class="fragment">
 <div class="question">
-<p>Least squares for linear regression has one minimum and a formula for it. What changes when <span class="math inline">\(R(\theta)\)</span> looks like this?</p>
+<p>Least squares for linear regression has one minimum and a closed-form solution. What changes when <span class="math inline">\(R(\theta)\)</span> looks like this?</p>
 </div>
 </div>
 <div class="fragment">
@@ -461,17 +461,17 @@ f(X) &amp;= \beta_0 + \sum_{k=1}^{K}\beta_k\left(w_{k0} + \sum_{j=1}^{p}w_{kj}X_
 <section id="gradient-descent-1" class="slide level2">
 <h2>Gradient descent</h2>
 <p><span class="math display">\[\theta^{m+1} \leftarrow \theta^{m} - \rho{\require{color}\colorbox{#eec8e1}{$\nabla R(\theta^{m})$}}\]</span></p>
-<p>The <strong>gradient</strong>, the vector of partial derivatives <span class="math inline">\(\partial R/\partial\theta\)</span> evaluated at the current guess <span class="math inline">\(\theta^m\)</span>. It points in the direction in which <span class="math inline">\(R\)</span> increases fastest, so the minus sign steps downhill.</p>
+<p>The <strong>gradient</strong>, the vector of partial derivatives <span class="math inline">\(\partial R/\partial\theta\)</span> evaluated at the current guess <span class="math inline">\(\theta^m\)</span>. It tells you the direction where <span class="math inline">\(R\)</span> increases fastest.</p>
 </section>
 <section id="gradient-descent-2" class="slide level2">
 <h2>Gradient descent</h2>
 <p><span class="math display">\[\theta^{m+1} \leftarrow \theta^{m} - {\require{color}\colorbox{#eec8e1}{$\rho$}}\nabla R(\theta^{m})\]</span></p>
-<p>The <strong>learning rate</strong>, a small positive number. A small enough <span class="math inline">\(\rho\)</span> guarantees <span class="math inline">\(R(\theta^{m+1}) \leq R(\theta^m)\)</span>, and a smaller <span class="math inline">\(\rho\)</span> requires more steps.</p>
+<p>The <strong>learning rate</strong>, a small positive number. A small enough <span class="math inline">\(\rho\)</span> guarantees <span class="math inline">\(R(\theta^{m+1}) \leq R(\theta^m)\)</span>. A smaller <span class="math inline">\(\rho\)</span> requires more steps.</p>
 </section>
 <section id="gradient-descent-3" class="slide level2">
 <h2>Gradient descent</h2>
 <p><span class="math display">\[{\require{color}\colorbox{#eec8e1}{$\theta^{m+1} \leftarrow \theta^{m}$}} - \rho\nabla R(\theta^{m})\]</span></p>
-<p>Start from a random guess <span class="math inline">\(\theta^0\)</span> and repeat until <span class="math inline">\(R\)</span> stops decreasing. <code>torch</code> computes the gradient for us, by <strong>backpropagation</strong>, which we will talk about next class.</p>
+<p>Start from a random guess <span class="math inline">\(\theta^0\)</span> and repeat until <span class="math inline">\(R\)</span> stops decreasing.</p>
 </section>
 <section id="a-toy-example" class="slide level2 small">
 <h2>A toy example</h2>
@@ -510,9 +510,50 @@ f(X) &amp;= \beta_0 + \sum_{k=1}^{K}\beta_k\left(w_{k0} + \sum_{j=1}^{p}w_{kj}X_
 <p><span class="math display">\[\frac{\partial L}{\partial\beta_1} = -\frac{2}{n}\sum_{i=1}^{n}x_i(y_i - \beta_0 - \beta_1x_i)\]</span></p>
 </div></div>
 </section>
+<section id="first-gradient-step" class="slide level2 small">
+<h2>First gradient step</h2>
+<p>Start at <span class="math inline">\((\beta_0, \beta_1) = (0, 0)\)</span> with <span class="math inline">\(\rho = 0.01\)</span>. The residuals are <span class="math inline">\(y_i - 0 - 0x_i = 1, 3, 5, 7\)</span>.</p>
+<p><span class="math display">\[\frac{\partial L}{\partial\beta_0} = -\frac{2}{4}(1 + 3 + 5 + 7) = -8 \qquad \frac{\partial L}{\partial\beta_1} = -\frac{2}{4}(1 + 6 + 15 + 28) = -25\]</span></p>
+<div class="fragment">
+<p><span class="math display">\[\beta_0 \leftarrow 0 - 0.01(-8) = 0.08 \qquad \beta_1 \leftarrow 0 - 0.01(-25) = 0.25\]</span></p>
+</div>
+<div class="fragment">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>step <span class="math inline">\(m\)</span></th>
+<th><span class="math inline">\(\beta_0\)</span></th>
+<th><span class="math inline">\(\beta_1\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>0.08</td>
+<td>0.25</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>0.146</td>
+<td>0.459</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment">
+<div class="takeaway">
+<p>Both gradients are negative because every prediction is too small, so both parameters increase, toward the least squares line <span class="math inline">\(y = -1 + 2x\)</span>.</p>
+</div>
+</div>
+</section>
 <section id="gradient-descent-by-hand" class="slide level2 small">
 <h2>Gradient descent by hand</h2>
-<div id="c9219109" class="cell" data-execution_count="8">
+<div id="16cceec0" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="annotated-cell-1"><pre class="sourceCode python code-annotation-code code-with-copy code-annotated"><code class="sourceCode python"><span id="annotated-cell-1-1"><a href="#annotated-cell-1-1" aria-hidden="true" tabindex="-1"></a>x_toy <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>])</span>
 <span id="annotated-cell-1-2"><a href="#annotated-cell-1-2" aria-hidden="true" tabindex="-1"></a>y_toy <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">7</span>])</span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="1">1</button><span id="annotated-cell-1-3" class="code-annotation-target"><a href="#annotated-cell-1-3" aria-hidden="true" tabindex="-1"></a>rho, b0, b1 <span class="op">=</span> <span class="fl">0.01</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span></span>
@@ -552,7 +593,7 @@ f(X) &amp;= \beta_0 + \sum_{k=1}^{K}\beta_k\left(w_{k0} + \sum_{j=1}^{p}w_{kj}X_
 </div>
 <div class="fragment">
 <div class="question">
-<p>The four points lie on the line <span class="math inline">\(y = -1 + 2x\)</span>. After 1000 steps, how close are we? What would you change?</p>
+<p>The four points are on the line <span class="math inline">\(y = -1 + 2x\)</span>. After 1000 steps, how close are we? What would you change?</p>
 </div>
 </div>
 </section>
@@ -612,7 +653,7 @@ f(X) &amp;= \beta_0 + \sum_{k=1}^{K}\beta_k\left(w_{k0} + \sum_{j=1}^{p}w_{kj}X_
 </section>
 <section id="linear-models" class="slide level2 small">
 <h2>Linear models</h2>
-<div id="5b7e22b1" class="cell" data-execution_count="11">
+<div id="06777001" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="annotated-cell-2"><pre class="sourceCode python code-annotation-code code-with-copy code-annotated"><code class="sourceCode python"><span id="annotated-cell-2-1"><a href="#annotated-cell-2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split, KFold</span>
 <span id="annotated-cell-2-2"><a href="#annotated-cell-2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression, LassoCV</span>
 <span id="annotated-cell-2-3"><a href="#annotated-cell-2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
@@ -654,7 +695,7 @@ f(X) &amp;= \beta_0 + \sum_{k=1}^{K}\beta_k\left(w_{k0} + \sum_{j=1}^{p}w_{kj}X_
 </section>
 <section id="tensors" class="slide level2 small">
 <h2>Tensors</h2>
-<div id="3d9aec6a" class="cell" data-execution_count="12">
+<div id="fc575aec" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="annotated-cell-3"><pre class="sourceCode python code-annotation-code code-with-copy code-annotated"><code class="sourceCode python"><span id="annotated-cell-3-1"><a href="#annotated-cell-3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
 <span id="annotated-cell-3-2"><a href="#annotated-cell-3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn</span>
 <span id="annotated-cell-3-3"><a href="#annotated-cell-3-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -699,7 +740,7 @@ f(X) &amp;= \beta_0 + \sum_{k=1}^{K}\beta_k\left(w_{k0} + \sum_{j=1}^{p}w_{kj}X_
 </section>
 <section id="nn.sequential" class="slide level2 small">
 <h2>nn.Sequential</h2>
-<div id="a4a3c570" class="cell" data-execution_count="13">
+<div id="73b3f6c8" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="annotated-cell-4"><pre class="sourceCode python code-annotation-code code-with-copy code-annotated"><code class="sourceCode python"><button class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="1">1</button><span id="annotated-cell-4-1" class="code-annotation-target"><a href="#annotated-cell-4-1" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">363</span>)</span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="2">2</button><span id="annotated-cell-4-2" class="code-annotation-target"><a href="#annotated-cell-4-2" aria-hidden="true" tabindex="-1"></a>net <span class="op">=</span> nn.Sequential(</span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="3">3</button><span id="annotated-cell-4-3" class="code-annotation-target"><a href="#annotated-cell-4-3" aria-hidden="true" tabindex="-1"></a>    nn.Linear(<span class="dv">19</span>, <span class="dv">50</span>),</span>
@@ -742,7 +783,7 @@ f(X) &amp;= \beta_0 + \sum_{k=1}^{K}\beta_k\left(w_{k0} + \sum_{j=1}^{p}w_{kj}X_
 </section>
 <section id="training-loop" class="slide level2 small">
 <h2>Training loop</h2>
-<div id="bc002805" class="cell" data-execution_count="14">
+<div id="6203cc1a" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="annotated-cell-5"><pre class="sourceCode python code-annotation-code code-with-copy code-annotated"><code class="sourceCode python"><button class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="1">1</button><span id="annotated-cell-5-1" class="code-annotation-target"><a href="#annotated-cell-5-1" aria-hidden="true" tabindex="-1"></a>optimizer <span class="op">=</span> torch.optim.SGD(net.parameters(), lr<span class="op">=</span><span class="fl">1e-4</span>)</span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="2">2</button><span id="annotated-cell-5-2" class="code-annotation-target"><a href="#annotated-cell-5-2" aria-hidden="true" tabindex="-1"></a>loss_fn <span class="op">=</span> nn.MSELoss()</span>
 <span id="annotated-cell-5-3"><a href="#annotated-cell-5-3" aria-hidden="true" tabindex="-1"></a>X_fit_t, y_fit_t <span class="op">=</span> data[<span class="st">"training"</span>]</span>
@@ -812,7 +853,7 @@ f(X) &amp;= \beta_0 + \sum_{k=1}^{K}\beta_k\left(w_{k0} + \sum_{j=1}^{p}w_{kj}X_
 </section>
 <section id="test-mae" class="slide level2 small">
 <h2>Test MAE</h2>
-<div id="e793a9aa" class="cell" data-execution_count="16">
+<div id="9e1c66e3" class="cell" data-execution_count="16">
 <div class="sourceCode cell-code" id="annotated-cell-6"><pre class="sourceCode python code-annotation-code code-with-copy code-annotated"><code class="sourceCode python"><button class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="1">1</button><span id="annotated-cell-6-1" class="code-annotation-target"><a href="#annotated-cell-6-1" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> <span class="bu">int</span>(np.argmin(history[<span class="st">"validation"</span>]))</span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="2">2</button><span id="annotated-cell-6-2" class="code-annotation-target"><a href="#annotated-cell-6-2" aria-hidden="true" tabindex="-1"></a>mae[<span class="st">"network"</span>] <span class="op">=</span> history[<span class="st">"test"</span>][best]</span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="3">3</button><span id="annotated-cell-6-3" class="code-annotation-target"><a href="#annotated-cell-6-3" aria-hidden="true" tabindex="-1"></a>n_params <span class="op">=</span> {<span class="st">"least squares"</span>: <span class="dv">20</span>,</span>
